@@ -1,0 +1,16 @@
+# ---- macOS 系统垃圾 ----
+.DS_Store
+.thumbnail
+._*
+
+# ---- 个人数据（切勿上传）----
+native-app/data-backup.json
+native-app/backups/
+
+# ---- 构建产物 ----
+native-app/TodoMatrix
+native-app/AppIcon.iconset/
+native-app/icon_1024.png
+
+# ---- 无关的设计参考图 ----
+uploads/
