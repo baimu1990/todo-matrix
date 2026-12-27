@@ -34,6 +34,7 @@
   .insert-after { box-shadow: inset 0 -2px 0 0 #2f6fed; }
   .modal-btn:hover { background: rgba(32,30,29,0.05) !important; }
 </style>
+<link rel="stylesheet" href="journal.css">
 </head>
 <body>
 
@@ -44,15 +45,23 @@
   <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(to right,rgba(32,30,29,0.05) 0 1px,transparent 1px 96px),repeating-linear-gradient(to bottom,rgba(32,30,29,0.05) 0 1px,transparent 1px 96px)"></div>
 </div>
 
-<div style="position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;padding:22px 32px 20px;font-family:'Archivo','Noto Sans SC',system-ui,sans-serif;color:#201e1d">
+<div id="app" style="position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;padding:22px 32px 20px;font-family:'Archivo','Noto Sans SC',system-ui,sans-serif;color:#201e1d">
 
-  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex:0 0 auto;flex-wrap:wrap">
+  <div id="masthead" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex:0 0 auto;flex-wrap:wrap">
     <div style="display:flex;flex-direction:column;gap:2px">
       <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(32,30,29,0.5);font-weight:600;margin-bottom:4px">Eisenhower Matrix / 四象限法则</div>
       <h1 style="font-size:clamp(34px,4.4vw,60px);line-height:0.9;letter-spacing:-0.045em;font-weight:800;margin:0;text-transform:uppercase;white-space:nowrap">Baimu&#39;s To-Do List</h1>
       <div style="font-size:clamp(14px,1.7vw,22px);line-height:1.2;font-weight:400;letter-spacing:0.14em;color:rgba(32,30,29,0.62);font-family:'Noto Sans SC',sans-serif;margin-top:4px">白木的待办清单</div>
     </div>
-    <div style="display:flex;align-items:stretch;gap:0;border:1px solid rgba(255,255,255,0.65);background:rgba(255,255,255,0.42);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 10px 30px rgba(45,43,43,0.10)">
+    <nav class="views" aria-label="切换视图">
+      <button id="showMatrix" aria-pressed="true" aria-controls="mainGrid">
+        <svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="1"/><path d="M2 10h16M10 2v16"/></svg>四象限
+      </button>
+      <button id="showCalendar" aria-pressed="false" aria-controls="calendarView">
+        <svg viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="1"/><path d="M6 2v4m8-4v4M2 9h16M6 13h2m3 0h2"/></svg>日历
+      </button>
+    </nav>
+    <div id="metrics" style="display:flex;align-items:stretch;gap:0;border:1px solid rgba(255,255,255,0.65);background:rgba(255,255,255,0.42);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 10px 30px rgba(45,43,43,0.10)">
       <div style="padding:12px 20px;display:flex;flex-direction:column;gap:2px;min-width:98px">
         <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(32,30,29,0.5);font-weight:600">Open</div>
         <div id="openCount" style="font-size:28px;line-height:1;font-weight:800">0</div>
@@ -72,7 +81,7 @@
     </div>
   </div>
 
-  <div style="height:2px;background:rgba(32,30,29,0.4);margin:16px 0 16px;flex:0 0 auto"></div>
+  <div id="rule" style="height:2px;background:rgba(32,30,29,0.4);margin:16px 0 16px;flex:0 0 auto"></div>
 
   <div style="flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px" id="mainGrid">
 
@@ -191,10 +200,89 @@
       </div>
     </div>
   </div>
+  <section id="calendarView" class="journal-ui" hidden aria-label="任务日历">
+    <div class="paper month">
+      <header class="month-tools">
+        <h2 id="monthHeading" aria-live="polite"></h2>
+        <div class="month-actions">
+          <button id="prevMonth" aria-label="上个月"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button>
+          <button id="todayBtn">今天</button>
+          <button id="nextMonth" aria-label="下个月"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button>
+        </div>
+        <select id="taskFilter" aria-label="按任务查看日历"></select>
+      </header>
+      <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div id="days" aria-labelledby="monthHeading"></div>
+      <div class="legend">
+        <span class="start">立项</span><span class="note">内容记录</span><span class="milestone">关键突破</span><span class="finish">完成</span><span class="plan">计划</span>
+        <span id="spanLegend" hidden>任务周期</span>
+      </div>
+    </div>
+    <aside class="paper agenda">
+      <header>
+        <div class="kicker">Daybook · 日程本</div>
+        <h2 id="dayHeading"></h2>
+      </header>
+      <div id="dayList" aria-live="polite"></div>
+      <div class="day-entry">
+        <select id="entryTask" aria-label="选择要写记录的任务"></select>
+        <button id="writeDay" class="primary">＋ 写记录</button>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<div id="journalModal" class="journal-ui" hidden>
+  <section class="paper journal-panel" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
+    <header class="journal-header">
+      <div id="taskInfo" class="kicker"></div>
+      <button id="closeJournal" aria-label="关闭任务记录" title="关闭 (Esc)"><svg viewBox="0 0 20 20"><path d="m4 4 12 12M4 16 16 4"/></svg></button>
+      <h2 id="journalTitle"></h2>
+    </header>
+    <div class="journal-scroll">
+      <section class="timing">
+        <div id="timeSummary">
+          <div><div class="caption">立项时间</div><strong id="startedAt"></strong></div>
+          <div><div class="caption">完成时间</div><strong id="finishedAt"></strong></div>
+          <div><div class="caption" id="durationLabel"></div><strong id="duration"></strong></div>
+          <button id="editTime" class="link"></button>
+        </div>
+        <form id="timeForm" hidden novalidate>
+          <label>立项时间<input type="datetime-local" id="startField" required></label>
+          <label id="endLabel">完成时间<input type="datetime-local" id="endField"></label>
+          <div class="form-actions"><button type="button" id="cancelTime">取消</button><button class="primary">保存时间</button></div>
+          <div id="timeError" class="error" role="alert"></div>
+        </form>
+      </section>
+      <div class="journal-body">
+        <form id="entryForm" novalidate>
+          <div class="section-title"><h3 id="entryHeading">写记录</h3>
+            <input id="entryDay" aria-label="记录日期" type="date" required>
+          </div>
+          <div class="entry-kinds">
+            <label class="note"><input type="radio" name="kind" value="note" checked><span>内容记录</span></label>
+            <label class="milestone"><input type="radio" name="kind" value="milestone"><span>关键突破</span></label>
+            <label class="plan"><input type="radio" name="kind" value="plan"><span>计划</span></label>
+          </div>
+          <textarea id="entryText" aria-label="记录内容" rows="6" placeholder="记下今天做了什么、得到了什么结果…"></textarea>
+          <div id="entryError" class="error" role="alert"></div>
+          <div class="form-actions">
+            <span class="caption" id="saveHint">⌘ + Enter 保存</span>
+            <button type="button" id="cancelEntry" hidden>取消编辑</button>
+            <button id="saveEntry" class="primary">保存记录</button>
+          </div>
+        </form>
+        <section class="history">
+          <div class="section-title"><h3>任务时间线</h3><button class="link" id="openMonth">在日历中查看 ↗</button></div>
+          <div id="timeline"></div>
+        </section>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- 二次确认弹窗（WKWebView 下原生 confirm 不可用，故自建） -->
-<div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:rgba(32,30,29,0.30);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)">
+<div id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:rgba(32,30,29,0.30);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)">
   <div style="min-width:320px;max-width:82vw;background:#f3f2f2;border:1px solid rgba(32,30,29,0.22);box-shadow:0 26px 64px rgba(45,43,43,0.32)">
     <div style="padding:20px 22px 4px">
       <div id="confirmTitle" style="font-size:16px;font-weight:800;font-family:'Noto Sans SC',sans-serif;color:#201e1d">确认</div>
@@ -207,6 +295,7 @@
   </div>
 </div>
 
+<script src="journal.js"></script>
 <script>
 (function () {
   "use strict";
@@ -258,28 +347,64 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var archiveTimers = {};
+  var journal = createJournal({
+    todos: function () { return state.todos; },
+    find: findTodo,
+    meta: meta,
+    confirm: confirmDialog,
+    update: function (id, changes) {
+      if (!findTodo(id)) return false;
+      var next = state.todos.map(function (t) { return t.id === id ? Object.assign({}, t, changes) : t; });
+      if (!saveTodos(next)) return false;
+      render();
+      return true;
+    }
+  });
 
   // ---- 持久化 ----
+  var lastSnapshot = null;
+  var readFailed = false;
   function load() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
+      if (raw !== null) {
         var d = JSON.parse(raw);
-        if (d && Array.isArray(d.todos)) {
-          state.todos = d.todos;
-          state.seq = d.seq || 100;
-        }
+        if (!d || !Array.isArray(d.todos)) throw new Error();
+        state.todos = d.todos;
+        state.seq = d.seq || 100;
+      } else if (lastSnapshot !== null) {
+        state.todos = [];
       }
-    } catch (e) {}
+      lastSnapshot = raw;
+      readFailed = false;
+    } catch (e) {
+      readFailed = true;
+      state.todos = [];
+      confirmDialog({title: "无法读取待办", message: "已暂停保存以保护本机数据。请重新打开应用或从备份恢复。"});
+    }
   }
-  function persist() {
+  // 先写入存储，再更新页面。失败时保留输入和最后一次保存的任务。
+  function saveTodos(next, seq) {
+    if (seq == null) seq = state.seq;
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ todos: state.todos, seq: state.seq }));
-    } catch (e) {}
+      if (readFailed || localStorage.getItem(STORE_KEY) !== lastSnapshot) {
+        confirmDialog({title: "未能保存", message: "本机数据已变化或无法读取。请复制草稿并重新打开应用。"});
+        return false;
+      }
+      var raw = JSON.stringify({ todos: next, seq: seq });
+      localStorage.setItem(STORE_KEY, raw);
+      lastSnapshot = raw;
+      state.todos = next;
+      state.seq = seq;
+      return true;
+    } catch (e) {
+      confirmDialog({title: "未能保存", message: "本地存储空间不足或不可用。请先复制输入内容，再检查存储空间。"});
+      return false;
+    }
   }
 
   // ---- 过渡/可见性判断 ----
-  function isTransient(t) { return !!(t.done && t.doneAt && (Date.now() - t.doneAt < ARCHIVE_MS)); }
+  function isTransient(t) { return !!(t.done && archiveTimers[t.id]); }
   function isActiveVisible(t) { return !t.done || isTransient(t); } // 象限/未完成 tab 里显示
   function isArchived(t) { return t.done && !isTransient(t); }      // 已完成 tab 里显示
   function findTodo(id) { for (var i = 0; i < state.todos.length; i++) if (state.todos[i].id === id) return state.todos[i]; return null; }
@@ -289,18 +414,18 @@
   function add(quad, text) {
     var t = String(text || "").trim();
     if (!t) return;
-    state.seq += 1;
-    state.todos = state.todos.concat([{ id: state.seq, text: t, quad: quad, done: false }]);
-    persist();
+    var seq = state.seq + 1;
+    if (!saveTodos(state.todos.concat([{ id: seq, text: t, quad: quad, done: false, createdAt: Date.now(), entries: [] }]), seq)) return false;
     render();
+    return true;
   }
   function toggle(id) {
-    state.todos = state.todos.map(function (t) {
+    var next = state.todos.map(function (t) {
       if (t.id !== id) return t;
       var nd = !t.done;
       return Object.assign({}, t, { done: nd, doneAt: nd ? Date.now() : 0 });
     });
-    persist();
+    if (!saveTodos(next)) return;
     var cur = findTodo(id);
     if (cur && cur.done) {
       if (archiveTimers[id]) clearTimeout(archiveTimers[id]);
@@ -320,14 +445,13 @@
     if (idx < 0) idx = 0;
     if (idx > targetItems.length) idx = targetItems.length;
     var arr = state.todos.filter(function (t) { return t.id !== id; });
-    dragged.quad = quad;
+    dragged = Object.assign({}, dragged, { quad: quad });
     var arrIndex;
     if (targetItems.length === 0) arrIndex = arr.length;
     else if (idx >= targetItems.length) arrIndex = arr.indexOf(targetItems[targetItems.length - 1]) + 1;
     else arrIndex = arr.indexOf(targetItems[idx]);
     arr.splice(arrIndex, 0, dragged);
-    state.todos = arr;
-    persist();
+    saveTodos(arr);
     render();
   }
 
@@ -337,8 +461,11 @@
     var t = String(text || "").trim();
     state.editing = null;
     if (t) {
-      state.todos = state.todos.map(function (x) { return x.id === id ? Object.assign({}, x, { text: t }) : x; });
-      persist();
+      if (!saveTodos(state.todos.map(function (x) { return x.id === id ? Object.assign({}, x, { text: t }) : x; }))) {
+        var input = $("editInput");
+        if (input) state.editing = {id: id, where: $("allList").contains(input) ? "all" : "q"};
+        return;
+      }
     }
     render();
   }
@@ -346,35 +473,42 @@
   function moveTodo(id, quad) {
     var cur = findTodo(id);
     if (!cur || cur.quad === quad) return;
-    state.todos = state.todos.map(function (t) { return t.id === id ? Object.assign({}, t, { quad: quad }) : t; });
-    persist();
+    saveTodos(state.todos.map(function (t) { return t.id === id ? Object.assign({}, t, { quad: quad }) : t; }));
     render();
   }
 
   // ---- 删除 / 清除：二次确认 ----
+  function deleteIfUnchanged(snapshot, keep) {
+    if (lastSnapshot !== snapshot) {
+      confirmDialog({title: "没有删除任务", message: "清单已变化，请核对后再试。"});
+      return;
+    }
+    saveTodos(state.todos.filter(keep));
+    render();
+  }
   function askRemove(t) {
+    var snapshot = lastSnapshot;
     confirmDialog({
       title: "删除待办",
-      message: "确定删除「" + t.text + "」吗？此操作不可撤销。",
+      message: "确定删除「" + t.text + "」吗？任务的日历事件和全部记录也将删除，无法撤销。",
       okText: "删除",
       onOk: function () {
         if (state.editing && state.editing.id === t.id) state.editing = null;
         if (state.pickingId === t.id) state.pickingId = null;
-        state.todos = state.todos.filter(function (x) { return x.id !== t.id; });
-        persist(); render();
+        deleteIfUnchanged(snapshot, function (x) { return x.id !== t.id; });
       }
     });
   }
   function askClearDone() {
+    var snapshot = lastSnapshot;
     var n = state.todos.filter(function (t) { return t.done; }).length;
     if (!n) { confirmDialog({ title: "清除已完成", message: "当前没有已完成的事项。", okText: "好的", onOk: null }); return; }
     confirmDialog({
       title: "清除已完成",
-      message: "确定清除全部 " + n + " 条已完成事项吗？此操作不可撤销。",
+      message: "确定清除全部 " + n + " 条已完成事项吗？这些任务的日历事件和全部记录也将删除，无法撤销。",
       okText: "清除全部",
       onOk: function () {
-        state.todos = state.todos.filter(function (t) { return !t.done; });
-        persist(); render();
+        deleteIfUnchanged(snapshot, function (t) { return !t.done; });
       }
     });
   }
@@ -388,8 +522,16 @@
     $("confirmOk").style.display = _confirmOk ? "" : "none";
     $("confirmCancel").textContent = _confirmOk ? "取消" : "关闭";
     $("confirmModal").style.display = "flex";
+    $("app").inert = true;
+    $("journalModal").inert = true;
+    $("confirmCancel").focus();
   }
-  function closeConfirm() { $("confirmModal").style.display = "none"; _confirmOk = null; }
+  function closeConfirm() {
+    $("confirmModal").style.display = "none";
+    _confirmOk = null;
+    $("journalModal").inert = false;
+    $("app").inert = !$("journalModal").hidden;
+  }
 
   // 输入法友好：组词确认的回车不提交
   function isEnterCommit(e) { return e.key === "Enter" && !e.isComposing && e.keyCode !== 229; }
@@ -482,6 +624,7 @@
     makeDraggable(row, t, editing);
     row.appendChild(checkbox(t, 16, "#ec3013", 8, cbBorder[t.quad], false));
     row.appendChild(textCell(t, false, "q"));
+    row.appendChild(journal.button(t));
     row.appendChild(removeBtn(t, 14, "2px 0 0"));
     return row;
   }
@@ -518,7 +661,9 @@
       tag.addEventListener("click", function () { state.pickingId = t.id; state.editing = null; render(); });
       mid.appendChild(tag);
     }
+    if (!editing && state.pickingId !== t.id) mid.appendChild(journal.summary(t));
     row.appendChild(mid);
+    row.appendChild(journal.button(t));
     row.appendChild(removeBtn(t, 15, "1px 0 0"));
     return row;
   }
@@ -639,6 +784,7 @@
       chips.appendChild(el("button", style, { cls: "chip", text: meta[q].label, onClick: function () { setQuad(q); } }));
     });
 
+    journal.render();
     if (state.editing) { var ei = $("editInput"); if (ei) { ei.focus(); ei.select(); } }
   }
 
@@ -648,8 +794,7 @@
     input.addEventListener("keydown", function (e) {
       if (!isEnterCommit(e)) return;
       e.preventDefault();
-      add(quadFn(), e.target.value);
-      e.target.value = "";
+      if (!e.target.value.trim() || add(quadFn(), e.target.value)) e.target.value = "";
     });
   }
 
@@ -677,8 +822,9 @@
     setupDropZones();
 
     document.addEventListener("keydown", function (e) {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
       if ($("confirmModal").style.display === "flex") { closeConfirm(); return; }
+      if (journal.escape()) return;
       var changed = false;
       if (state.editing) { state.editing = null; changed = true; }
       if (state.pickingId != null) { state.pickingId = null; changed = true; }
